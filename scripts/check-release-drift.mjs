@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-const DEFAULT_URLS = ['https://cjd80.fr', 'https://cjd-hdf.fr', 'https://repicardie.fr'];
+const DEFAULT_URLS = ['https://cjd80.fr', 'https://cjd-hdf.fr', 'https://saint-omer.cjd-hdf.fr'];
 const urls = (process.env.RELEASE_DRIFT_URLS || DEFAULT_URLS.join(','))
   .split(',')
   .map((value) => value.trim().replace(/\/$/, ''))
