@@ -10,9 +10,10 @@ COPY --from=bun-stage /usr/local/bin/bunx /usr/local/bin/bunx
 
 WORKDIR /app
 
-# Copier les fichiers de dépendances
+# Copier les fichiers de dépendances et patchs Bun
 COPY package*.json bun.lock bunfig.toml ./
 COPY .npmrc* ./
+COPY patches ./patches
 
 # Installer les deps figées via Bun (aligné sur bun.lock et Quality Gate)
 RUN bun install --frozen-lockfile --backend=copyfile
