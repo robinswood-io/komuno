@@ -47,19 +47,18 @@ function configureWebpack(config, context) {
   const currentExternals = Array.isArray(config.externals) ? config.externals : [];
   config.externals = [...currentExternals, 'bufferutil', 'utf-8-validate'];
 
-  // Exclude client/src from compilation except when explicitly imported
-  if (!context.isServer) {
-    const currentResolve = config.resolve ?? {};
-    const currentAlias = currentResolve.alias ?? {};
-    config.resolve = {
-      ...currentResolve,
-      alias: {
-        ...currentAlias,
-        // Prevent Webpack from trying to resolve client/src imports
-        '@/client/src': false,
-      },
-    };
-  }
+  const currentResolve = config.resolve ?? {};
+  const currentAlias = currentResolve.alias ?? {};
+  config.resolve = {
+    ...currentResolve,
+    alias: {
+      ...currentAlias,
+      // Exclude client/src from compilation except when explicitly imported
+      ...(!context.isServer ? { '@/client/src': false } : {}),
+      // Optional peer dependency of unzipper (via exceljs), not used by Komuno
+      '@aws-sdk/client-s3': false,
+    },
+  };
 
   return config;
 }
