@@ -276,7 +276,8 @@
     "@types/three": "^0.187.0",
     "@webgpu/types": "^0.1.74",
     "prosemirror-model": "^1.25.13",
-    "prosemirror-transform": "^1.13.0"
+    "prosemirror-transform": "^1.13.0",
+    "es-toolkit": "^1.53.1"
   },
   "patchedDependencies": {
     "drizzle-orm@0.45.4": "patches/drizzle-orm@0.45.4.patch",

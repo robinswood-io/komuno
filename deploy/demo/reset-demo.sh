@@ -25,7 +25,7 @@ fi
 {
   echo "$(date -Is) reset start"
   $COMPOSE down -v --remove-orphans
-  $COMPOSE up -d postgres redis minio
+  $COMPOSE up -d postgres redis seaweedfs
 } >> "$LOG_FILE" 2>&1
 
 for i in $(seq 1 60); do

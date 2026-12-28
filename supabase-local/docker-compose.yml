@@ -1,12 +1,12 @@
 # Configuration Docker Compose pour Supabase Community Edition
-# Remplace Nhost avec PostgreSQL, Storage (MinIO), Redis, PostgREST, Auth
+# Remplace Nhost avec PostgreSQL 19, Storage (SeaweedFS S3), Redis, PostgREST, Auth
 
 version: '3.8'
 
 services:
-  # PostgreSQL - Base de données principale
+  # PostgreSQL 19 - Base de données principale
   supabase-db:
-    image: postgres:16-alpine
+    image: postgres:19.0-alpine
     container_name: supabase-db-prod
     restart: unless-stopped
     environment:
@@ -16,7 +16,7 @@ services:
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
-      - supabase-db-data:/var/lib/postgresql/data
+      - supabase-db-data-pg19:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-postgres}"]
       interval: 5s
@@ -25,22 +25,25 @@ services:
     networks:
       - supabase-network
 
-  # MinIO - Storage S3-compatible
+  # SeaweedFS - Storage S3-compatible (Apache-2.0)
   supabase-storage:
-    image: minio/minio:latest
+    image: chrislusf/seaweedfs:latest
     container_name: supabase-storage-prod
     restart: unless-stopped
-    command: server /data --console-address ":9001"
+    command: server -dir=/data -s3 -s3.port=9000 -s3.allowEmptyFolder=true -master.volumeSizeLimitMB=512
+    mem_limit: 512m
+    memswap_limit: 512m
+    cpus: 1.0
     environment:
-      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:?set MINIO_ACCESS_KEY}
-      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:?set MINIO_SECRET_KEY}
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-${MINIO_ACCESS_KEY:?set S3_ACCESS_KEY_ID}}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-${MINIO_SECRET_KEY:?set S3_SECRET_ACCESS_KEY}}
     ports:
       - "127.0.0.1:9000:9000"  # API S3
-      - "127.0.0.1:9001:9001"  # Console MinIO
+      - "127.0.0.1:9333:9333"  # API/UI Master SeaweedFS
     volumes:
       - supabase-storage-data:/data
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9000/status"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -171,7 +174,7 @@ services:
       - supabase-network
 
 volumes:
-  supabase-db-data:
+  supabase-db-data-pg19:
     driver: local
   supabase-storage-data:
     driver: local
@@ -182,4 +185,3 @@ networks:
   supabase-network:
     driver: bridge
     name: supabase-network-prod
-
