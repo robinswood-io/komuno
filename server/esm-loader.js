@@ -9,6 +9,17 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
  * @returns {Promise<{ url: string; shortCircuit?: boolean }>}
  */
 export async function resolve(specifier, context, nextResolve) {
+  // Map @robinswood/s3-worm to bundled Node ESM output built during production server build
+  if (specifier === '@robinswood/s3-worm') {
+    const targetPath = `${process.cwd()}/dist/vendor/s3-worm.js`;
+    try {
+      await access(targetPath);
+      return { url: pathToFileURL(targetPath).href, shortCircuit: true };
+    } catch {
+      // Fall back to default resolution when running outside the compiled Node bundle
+    }
+  }
+
   // Map @shared/* to compiled dist/shared/* outputs
   if (specifier.startsWith('@shared/')) {
     const targetPath = `${process.cwd()}/dist/shared/${specifier.slice('@shared/'.length)}.js`;

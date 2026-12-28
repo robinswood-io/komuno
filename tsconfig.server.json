@@ -13,7 +13,8 @@
   "compilerOptions": {
     "incremental": true,
     "tsBuildInfoFile": "./tsconfig.server.tsbuildinfo",
-    "noEmit": false,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
     "module": "esnext",

@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.server.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "allowImportingTsExtensions": false,
+    "paths": {
+      "@shared/*": [
+        "./shared/*"
+      ],
+      "@robinswood/s3-worm": [
+        "./types/robinswood-s3-worm.d.ts"
+      ]
+    }
+  }
+}

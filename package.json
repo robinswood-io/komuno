@@ -23,7 +23,7 @@
     "dev:tsx": "dotenv -e .env -- tsx server/src/main.ts",
     "build": "next build --webpack && npm run build:server",
     "build:next": "next build --webpack",
-    "build:server": "tsc -p tsconfig.server.json --skipLibCheck && tsc-alias -p tsconfig.server.json",
+    "build:server": "tsc -p tsconfig.server.build.json --skipLibCheck && tsc-alias -p tsconfig.server.json && bun build ./node_modules/@robinswood/s3-worm/src/index.ts --target=node --format=esm --outfile=dist/vendor/s3-worm.js",
     "start": "concurrently \"next start\" \"node dist/server/src/main.js\"",
     "check": "bun x tsc -p tsconfig.json --noEmit && bun x tsc -p tsconfig.server.json --noEmit && bun x tsc -p tsconfig.nest.json --noEmit",
     "check:colors": "bash scripts/find-hardcoded-colors.sh",

@@ -33,7 +33,7 @@ export class MinIOService implements OnModuleInit {
     this.externalPort = parseInt(process.env['MINIO_EXTERNAL_PORT'] || '9002', 10);
     this.useSSL = process.env['MINIO_USE_SSL'] === 'true';
     this.accessKey = process.env['S3_ACCESS_KEY_ID'] || process.env['MINIO_ACCESS_KEY'] || (process.env.NODE_ENV === 'production' ? '' : 'minioadmin');
-    this.secretKey = process.env['S3_SECRET_ACCESS_KEY'] || process.env['MINIO_SECRET_ACCESS_KEY'] || (process.env.NODE_ENV === 'production' ? '' : 'minioadmin');
+    this.secretKey = process.env['S3_SECRET_ACCESS_KEY'] || process.env['MINIO_SECRET_ACCESS_KEY'] || process.env['MINIO_SECRET_KEY'] || (process.env.NODE_ENV === 'production' ? '' : 'minioadmin');
     this.region = process.env['S3_REGION'] || 'eu-west-3';
     this.bucketLoanItems = process.env['MINIO_BUCKET_LOAN_ITEMS'] || 'loan-items';
     this.bucketAssets = process.env['MINIO_BUCKET_ASSETS'] || 'assets';
